@@ -427,17 +427,21 @@ document.addEventListener('DOMContentLoaded', function () {
     productSearch.addEventListener('input', filterProducts);
 
     /* ==================== PRODUCT MODAL ==================== */
+    var currentModalProduct = null;
+
     function openProductModal(id) {
         var products = getProducts();
         var product = products.find(function (p) { return p.id === id; });
         if (!product) return;
+
+        currentModalProduct = product;
 
         document.getElementById('modalName').textContent = product.name;
         document.getElementById('modalCategory').textContent = product.category;
         document.getElementById('modalDesc').textContent = product.description;
 
         var priceEl = document.getElementById('modalPrice');
-        priceEl.textContent = product.price ? '₹' + product.price : 'Price on request';
+        priceEl.textContent = product.price ? '\u20B9' + product.price : 'Price on request';
 
         var stockEl = document.getElementById('modalStock');
         if (product.stock > 0) {
@@ -448,9 +452,15 @@ document.addEventListener('DOMContentLoaded', function () {
             stockEl.innerHTML = '<i class="fas fa-times-circle"></i> Out of Stock';
         }
 
+        /* Reset quantity */
+        document.getElementById('modalQty').value = 1;
+
+        /* Enable/disable order button based on stock */
+        document.getElementById('modalOrderNow').disabled = product.stock <= 0;
+        document.getElementById('modalOrderNow').style.opacity = product.stock <= 0 ? '0.5' : '1';
+
             var imageEl = document.getElementById('modalImage');
             var modalImageWrap = document.querySelector('.modal-image');
-            /* Remove any existing placeholder */
             var existingPlaceholder = modalImageWrap.querySelector('.product-image-placeholder');
             if (existingPlaceholder) existingPlaceholder.remove();
             if (product.image && product.image.trim() !== '' && product.image !== '}') {
@@ -474,7 +484,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
 
-        /* Set inquiry link with product name */
         document.getElementById('modalInquiry').href = '#contact';
 
         productModal.classList.add('active');
@@ -484,11 +493,115 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeProductModal() {
         productModal.classList.remove('active');
         document.body.style.overflow = '';
+        currentModalProduct = null;
     }
 
     modalClose.addEventListener('click', closeProductModal);
     productModal.addEventListener('click', function (e) {
         if (e.target === productModal) closeProductModal();
+    });
+
+    /* Quantity controls */
+    document.getElementById('qtyMinus').addEventListener('click', function () {
+        var qty = document.getElementById('modalQty');
+        if (parseInt(qty.value) > 1) qty.value = parseInt(qty.value) - 1;
+    });
+    document.getElementById('qtyPlus').addEventListener('click', function () {
+        var qty = document.getElementById('modalQty');
+        if (parseInt(qty.value) < 9999) qty.value = parseInt(qty.value) + 1;
+    });
+
+    /* Order Now button */
+    document.getElementById('modalOrderNow').addEventListener('click', function () {
+        if (!currentModalProduct || currentModalProduct.stock <= 0) return;
+        var qty = parseInt(document.getElementById('modalQty').value) || 1;
+        openOrderModal(currentModalProduct, qty);
+        closeProductModal();
+    });
+
+    /* ==================== ORDER MODAL ==================== */
+    var orderModal = document.getElementById('orderModal');
+    var orderForm = document.getElementById('orderForm');
+
+    function openOrderModal(product, qty) {
+        document.getElementById('orderProductId').value = product.id;
+        document.getElementById('orderProductName').value = product.name;
+        document.getElementById('orderProductPrice').value = product.price || '';
+
+        /* Product info */
+        var infoHTML = '<div style="display:flex;align-items:center;gap:12px;">';
+        if (product.image && product.image.trim() !== '' && product.image !== '}') {
+            infoHTML += '<img src="' + escapeHTML(product.image) + '" alt="" style="width:60px;height:60px;border-radius:8px;object-fit:cover;">';
+        } else {
+            infoHTML += '<div style="width:60px;height:60px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;"><i class="' + getProductIcon(product.category) + '" style="color:var(--gray-400);"></i></div>';
+        }
+        infoHTML += '<div class="order-pi-details"><h4>' + escapeHTML(product.name) + '</h4><p>' + escapeHTML(product.category) + ' | Qty: ' + qty + '</p></div>';
+        infoHTML += '</div>';
+        document.getElementById('orderProductInfo').innerHTML = infoHTML;
+
+        /* Summary */
+        var priceNum = product.price ? parseFloat(product.price.replace(/,/g, '')) : 0;
+        var total = priceNum * qty;
+        var summaryHTML = '';
+        summaryHTML += '<div class="order-summary-row"><span>Unit Price</span><span>' + (priceNum > 0 ? '\u20B9' + product.price : 'On request') + '</span></div>';
+        summaryHTML += '<div class="order-summary-row"><span>Quantity</span><span>' + qty + '</span></div>';
+        if (priceNum > 0) {
+            summaryHTML += '<div class="order-summary-row total"><span>Total</span><span>\u20B9' + total.toLocaleString('en-IN') + '</span></div>';
+        }
+        document.getElementById('orderSummary').innerHTML = summaryHTML;
+
+        /* Reset form */
+        orderForm.reset();
+        document.getElementById('orderSuccess').style.display = 'none';
+        orderForm.style.display = 'block';
+
+        orderModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeOrderModal() {
+        orderModal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('orderModalClose').addEventListener('click', closeOrderModal);
+    orderModal.addEventListener('click', function (e) {
+        if (e.target === orderModal) closeOrderModal();
+    });
+    document.getElementById('orderSuccessClose').addEventListener('click', function () {
+        closeOrderModal();
+    });
+
+    /* Submit order */
+    orderForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var orderId = 'ORD-' + Date.now().toString(36).toUpperCase();
+        var order = {
+            id: orderId,
+            productId: document.getElementById('orderProductId').value,
+            productName: document.getElementById('orderProductName').value,
+            productPrice: document.getElementById('orderProductPrice').value,
+            quantity: parseInt(document.getElementById('modalQty').value) || 1,
+            customerName: document.getElementById('orderName').value.trim(),
+            phone: document.getElementById('orderPhone').value.trim(),
+            email: document.getElementById('orderEmail').value.trim(),
+            address: document.getElementById('orderAddress').value.trim(),
+            note: document.getElementById('orderNote').value.trim(),
+            date: new Date().toISOString(),
+            status: 'pending'
+        };
+
+        var orders = JSON.parse(localStorage.getItem('voltago_orders') || '[]');
+        orders.unshift(order);
+        localStorage.setItem('voltago_orders', JSON.stringify(orders));
+
+        /* Show success */
+        orderForm.style.display = 'none';
+        document.getElementById('orderSuccess').style.display = 'block';
+        document.getElementById('orderIdDisplay').textContent = 'Order ID: ' + orderId;
+
+        updateCartCount();
     });
 
     /* ==================== TESTIMONIAL CAROUSEL ==================== */
@@ -596,15 +709,24 @@ document.addEventListener('DOMContentLoaded', function () {
         heroBg.style.backgroundImage = 'url(' + bgUrl + ')';
     }
 
+    /* ==================== CART COUNT ==================== */
+    function updateCartCount() {
+        var orders = JSON.parse(localStorage.getItem('voltago_orders') || '[]');
+        var countEl = document.getElementById('cartCount');
+        if (countEl) countEl.textContent = orders.length;
+    }
+
     /* ==================== INIT ==================== */
     loadHeroBackground();
     renderProducts(getProducts());
     setupScrollReveal();
+    updateCartCount();
 
     /* ==================== KEYBOARD - ESC to close modal ==================== */
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             closeProductModal();
+            closeOrderModal();
         }
     });
 

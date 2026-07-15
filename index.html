@@ -547,12 +547,85 @@
                         <div class="modal-price" id="modalPrice"></div>
                         <div class="modal-stock" id="modalStock"></div>
                     </div>
-                    <a href="#contact" class="btn btn-primary btn-full modal-inquiry" id="modalInquiry">
-                        <i class="fas fa-paper-plane"></i> Send Inquiry
-                    </a>
+                    <div class="modal-qty-row">
+                        <label>Quantity:</label>
+                        <div class="qty-control">
+                            <button type="button" class="qty-btn" id="qtyMinus"><i class="fas fa-minus"></i></button>
+                            <input type="number" id="modalQty" value="1" min="1" max="9999">
+                            <button type="button" class="qty-btn" id="qtyPlus"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="modal-buttons">
+                        <button class="btn btn-primary btn-full" id="modalOrderNow">
+                            <i class="fas fa-shopping-cart"></i> Order Now
+                        </button>
+                        <a href="#contact" class="btn btn-outline-dark btn-full" id="modalInquiry">
+                            <i class="fas fa-paper-plane"></i> Send Inquiry
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- ==================== ORDER MODAL ==================== -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal order-modal">
+            <button class="modal-close" id="orderModalClose"><i class="fas fa-times"></i></button>
+            <div class="order-modal-body">
+                <div class="order-header">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h2>Place Your Order</h2>
+                </div>
+                <div class="order-product-info" id="orderProductInfo"></div>
+                <form id="orderForm">
+                    <input type="hidden" id="orderProductId">
+                    <input type="hidden" id="orderProductName">
+                    <input type="hidden" id="orderProductPrice">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="orderName" required placeholder="Your full name">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="tel" id="orderPhone" required placeholder="+91 XXXXX XXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>Email (optional)</label>
+                            <input type="email" id="orderEmail" placeholder="you@company.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Address *</label>
+                        <textarea id="orderAddress" rows="2" required placeholder="Full delivery address with pincode"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Order Note (optional)</label>
+                        <textarea id="orderNote" rows="2" placeholder="Any special instructions..."></textarea>
+                    </div>
+                    <div class="order-summary" id="orderSummary"></div>
+                    <button type="submit" class="btn btn-primary btn-full" id="orderSubmitBtn">
+                        <i class="fas fa-check-circle"></i> Confirm Order
+                    </button>
+                </form>
+                <div class="order-success" id="orderSuccess" style="display:none;">
+                    <div class="order-success-icon"><i class="fas fa-check-circle"></i></div>
+                    <h3>Order Placed Successfully!</h3>
+                    <p>Your order has been received. Our team will contact you shortly to confirm.</p>
+                    <p class="order-id-display" id="orderIdDisplay"></p>
+                    <button class="btn btn-primary" id="orderSuccessClose">Continue Shopping</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CART FLOATING BUTTON ==================== -->
+    <div class="cart-float" id="cartFloat">
+        <button class="cart-float-btn" id="cartFloatBtn">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count" id="cartCount">0</span>
+        </button>
     </div>
 
     <!-- ==================== BACK TO TOP ==================== -->

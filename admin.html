@@ -714,17 +714,17 @@
                     </div>
                 </div>
                 <div class="dash-stat">
-                    <div class="dash-stat-icon green"><i class="fas fa-inbox"></i></div>
+                    <div class="dash-stat-icon green"><i class="fas fa-shopping-bag"></i></div>
                     <div class="dash-stat-info">
-                        <h3 id="statInquiries">0</h3>
-                        <p>Total Inquiries</p>
+                        <h3 id="statOrders">0</h3>
+                        <p>Total Orders</p>
                     </div>
                 </div>
                 <div class="dash-stat">
-                    <div class="dash-stat-icon orange"><i class="fas fa-exclamation-circle"></i></div>
+                    <div class="dash-stat-icon orange"><i class="fas fa-inbox"></i></div>
                     <div class="dash-stat-info">
-                        <h3 id="statNewInquiries">0</h3>
-                        <p>New Inquiries</p>
+                        <h3 id="statInquiries">0</h3>
+                        <p>Total Inquiries</p>
                     </div>
                 </div>
                 <div class="dash-stat">
@@ -744,11 +744,14 @@
                 <button class="admin-tab" data-tab="manage-products">
                     <i class="fas fa-boxes-stacked"></i> Manage Products
                 </button>
+                <button class="admin-tab" data-tab="orders">
+                    <i class="fas fa-shopping-bag"></i> Orders
+                </button>
                 <button class="admin-tab" data-tab="inquiries">
                     <i class="fas fa-envelope"></i> Inquiries
                 </button>
                 <button class="admin-tab" data-tab="site-settings">
-                    <i class="fas fa-cog"></i> Site Settings
+                    <i class="fas fa-cog"></i> Settings
                 </button>
             </div>
 
@@ -830,6 +833,18 @@
                     <div class="inquiry-empty" id="noProducts" style="display:none;">
                         <i class="fas fa-box-open"></i>
                         <p>No products yet. Add your first product!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div class="tab-content" id="tab-orders">
+                <div class="table-card">
+                    <h3><i class="fas fa-shopping-bag"></i> Customer Orders</h3>
+                    <div id="ordersList"></div>
+                    <div class="inquiry-empty" id="noOrders" style="display:none;">
+                        <i class="fas fa-shopping-bag"></i>
+                        <p>No orders yet.</p>
                     </div>
                 </div>
             </div>

@@ -80,6 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('tab-' + target).classList.add('active');
 
             if (target === 'manage-products') renderProductTable();
+            if (target === 'orders') renderOrders();
             if (target === 'inquiries') renderInquiries();
         });
     });
@@ -326,16 +327,119 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    /* ==================== ORDERS ==================== */
+    function getOrders() {
+        return JSON.parse(localStorage.getItem('voltago_orders') || '[]');
+    }
+
+    function saveOrders(orders) {
+        localStorage.setItem('voltago_orders', JSON.stringify(orders));
+    }
+
+    function renderOrders() {
+        var orders = getOrders();
+        var list = document.getElementById('ordersList');
+        var empty = document.getElementById('noOrders');
+        list.innerHTML = '';
+
+        if (orders.length === 0) {
+            empty.style.display = 'block';
+            return;
+        }
+        empty.style.display = 'none';
+
+        orders.forEach(function (order, index) {
+            var card = document.createElement('div');
+            card.className = 'inquiry-card';
+
+            var date = new Date(order.date);
+            var dateStr = date.toLocaleDateString('en-IN', {
+                day: 'numeric', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            var priceNum = order.productPrice ? parseFloat(order.productPrice.replace(/,/g, '')) : 0;
+            var total = priceNum * (order.quantity || 1);
+
+            var statusColors = {
+                'pending': '#f59e0b',
+                'confirmed': '#3b82f6',
+                'shipped': '#8b5cf6',
+                'delivered': '#22c55e',
+                'cancelled': '#ef4444'
+            };
+            var statusColor = statusColors[order.status] || '#f59e0b';
+
+            card.innerHTML =
+                '<div class="inquiry-header">' +
+                    '<div>' +
+                        '<h4><i class="fas fa-shopping-bag" style="color:var(--secondary);margin-right:6px;"></i> ' + escapeHTML(order.productName) + '</h4>' +
+                        '<span class="order-id-tag" style="background:rgba(245,158,11,0.1);color:#d97706;padding:2px 10px;border-radius:50px;font-size:0.75rem;font-weight:600;margin-top:4px;display:inline-block;">' + escapeHTML(order.id) + '</span>' +
+                    '</div>' +
+                    '<span class="inquiry-date">' + dateStr + '</span>' +
+                '</div>' +
+                '<div class="inquiry-meta">' +
+                    '<span><i class="fas fa-user"></i> ' + escapeHTML(order.customerName) + '</span>' +
+                    '<span><i class="fas fa-phone"></i> ' + escapeHTML(order.phone) + '</span>' +
+                    (order.email ? '<span><i class="fas fa-envelope"></i> ' + escapeHTML(order.email) + '</span>' : '') +
+                    '<span><i class="fas fa-cubes"></i> Qty: ' + (order.quantity || 1) + '</span>' +
+                    (total > 0 ? '<span><i class="fas fa-indian-rupee-sign"></i> ' + total.toLocaleString('en-IN') + '</span>' : '') +
+                '</div>' +
+                '<div class="inquiry-message"><strong>Address:</strong> ' + escapeHTML(order.address) + (order.note ? '<br><strong>Note:</strong> ' + escapeHTML(order.note) : '') + '</div>' +
+                '<div class="inquiry-actions">' +
+                    '<select class="order-status-select" data-index="' + index + '" style="padding:6px 10px;border:2px solid #e2e8f0;border-radius:6px;font-size:0.8rem;font-weight:600;cursor:pointer;background:white;color:' + statusColor + ';">' +
+                        '<option value="pending"' + (order.status === 'pending' ? ' selected' : '') + '>Pending</option>' +
+                        '<option value="confirmed"' + (order.status === 'confirmed' ? ' selected' : '') + '>Confirmed</option>' +
+                        '<option value="shipped"' + (order.status === 'shipped' ? ' selected' : '') + '>Shipped</option>' +
+                        '<option value="delivered"' + (order.status === 'delivered' ? ' selected' : '') + '>Delivered</option>' +
+                        '<option value="cancelled"' + (order.status === 'cancelled' ? ' selected' : '') + '>Cancelled</option>' +
+                    '</select>' +
+                    '<button class="table-btn delete" data-action="delete-order" data-index="' + index + '">' +
+                        '<i class="fas fa-trash"></i> Delete' +
+                    '</button>' +
+                '</div>';
+
+            list.appendChild(card);
+        });
+
+        /* Status change handlers */
+        list.querySelectorAll('.order-status-select').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+                var idx = parseInt(this.getAttribute('data-index'));
+                var orders = getOrders();
+                orders[idx].status = this.value;
+                saveOrders(orders);
+                var statusColors = { 'pending': '#f59e0b', 'confirmed': '#3b82f6', 'shipped': '#8b5cf6', 'delivered': '#22c55e', 'cancelled': '#ef4444' };
+                this.style.color = statusColors[this.value] || '#f59e0b';
+                showToast('Order status updated to ' + this.value);
+            });
+        });
+
+        /* Delete handlers */
+        list.querySelectorAll('[data-action="delete-order"]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (!confirm('Delete this order?')) return;
+                var idx = parseInt(this.getAttribute('data-index'));
+                var orders = getOrders();
+                orders.splice(idx, 1);
+                saveOrders(orders);
+                showToast('Order deleted.');
+                renderOrders();
+                updateStats();
+            });
+        });
+    }
+
     /* ==================== DASHBOARD STATS ==================== */
     function updateStats() {
         var products = getProducts();
+        var orders = getOrders();
         var inquiries = getInquiries();
-        var newInquiries = inquiries.filter(function (i) { return i.status === 'new'; });
         var lowStock = products.filter(function (p) { return p.stock > 0 && p.stock <= 10; });
 
         document.getElementById('statProducts').textContent = products.length;
+        document.getElementById('statOrders').textContent = orders.length;
         document.getElementById('statInquiries').textContent = inquiries.length;
-        document.getElementById('statNewInquiries').textContent = newInquiries.length;
         document.getElementById('statLowStock').textContent = lowStock.length;
     }
 
@@ -387,6 +491,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function refreshAll() {
         updateStats();
         renderProductTable();
+        renderOrders();
         renderInquiries();
         loadHeroBgSetting();
     }
