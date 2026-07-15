@@ -747,6 +747,9 @@
                 <button class="admin-tab" data-tab="inquiries">
                     <i class="fas fa-envelope"></i> Inquiries
                 </button>
+                <button class="admin-tab" data-tab="site-settings">
+                    <i class="fas fa-cog"></i> Site Settings
+                </button>
             </div>
 
             <!-- Add / Edit Product Tab -->
@@ -839,6 +842,32 @@
                     <div class="inquiry-empty" id="noInquiries" style="display:none;">
                         <i class="fas fa-envelope-open"></i>
                         <p>No inquiries yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Site Settings Tab -->
+            <div class="tab-content" id="tab-site-settings">
+                <div class="form-card">
+                    <h3><i class="fas fa-image"></i> Hero Section Background</h3>
+                    <p style="color:#64748b;font-size:0.9rem;margin-bottom:20px;">Set a background image for the landing page hero section. Paste a direct image URL below.</p>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Background Image URL</label>
+                            <input type="url" id="heroBgUrl" placeholder="https://images.unsplash.com/photo-...">
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;">
+                        <label style="display:block;font-weight:600;font-size:0.8rem;color:#475569;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Preview</label>
+                        <div id="heroBgPreview" style="width:100%;height:200px;border-radius:10px;background:#0a1628;background-size:cover;background-position:center;border:2px dashed #e2e8f0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:0.9rem;overflow:hidden;"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-save" id="saveHeroBg">
+                            <i class="fas fa-save"></i> Save Background
+                        </button>
+                        <button type="button" class="btn-cancel" id="resetHeroBg">
+                            <i class="fas fa-undo"></i> Reset to Default
+                        </button>
                     </div>
                 </div>
             </div>

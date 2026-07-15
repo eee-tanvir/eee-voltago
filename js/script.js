@@ -586,7 +586,18 @@ document.addEventListener('DOMContentLoaded', function () {
         return div.innerHTML;
     }
 
+    /* ==================== HERO BACKGROUND ==================== */
+    var defaultHeroBg = 'https://images.unsplash.com/photo-1780034766295-43db0f2a0fb7?w=1920&q=80';
+
+    function loadHeroBackground() {
+        var heroBg = document.getElementById('heroBgImage');
+        var savedBg = localStorage.getItem('voltago_hero_bg');
+        var bgUrl = savedBg || defaultHeroBg;
+        heroBg.style.backgroundImage = 'url(' + bgUrl + ')';
+    }
+
     /* ==================== INIT ==================== */
+    loadHeroBackground();
     renderProducts(getProducts());
     setupScrollReveal();
 

@@ -339,11 +339,56 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('statLowStock').textContent = lowStock.length;
     }
 
+    /* ==================== HERO BACKGROUND SETTINGS ==================== */
+    var defaultHeroBg = 'https://images.unsplash.com/photo-1780034766295-43db0f2a0fb7?w=1920&q=80';
+    var heroBgUrl = document.getElementById('heroBgUrl');
+    var heroBgPreview = document.getElementById('heroBgPreview');
+    var saveHeroBgBtn = document.getElementById('saveHeroBg');
+    var resetHeroBgBtn = document.getElementById('resetHeroBg');
+
+    function loadHeroBgSetting() {
+        var saved = localStorage.getItem('voltago_hero_bg') || '';
+        heroBgUrl.value = saved;
+        updateHeroPreview(saved);
+    }
+
+    function updateHeroPreview(url) {
+        if (url && url.trim() !== '') {
+            heroBgPreview.style.backgroundImage = 'url(' + url + ')';
+            heroBgPreview.textContent = '';
+        } else {
+            heroBgPreview.style.backgroundImage = 'url(' + defaultHeroBg + ')';
+            heroBgPreview.textContent = 'Default background';
+        }
+    }
+
+    heroBgUrl.addEventListener('input', function () {
+        updateHeroPreview(this.value);
+    });
+
+    saveHeroBgBtn.addEventListener('click', function () {
+        var url = heroBgUrl.value.trim();
+        if (!url) {
+            showToast('Please enter an image URL.', true);
+            return;
+        }
+        localStorage.setItem('voltago_hero_bg', url);
+        showToast('Hero background saved!');
+    });
+
+    resetHeroBgBtn.addEventListener('click', function () {
+        localStorage.removeItem('voltago_hero_bg');
+        heroBgUrl.value = '';
+        updateHeroPreview('');
+        showToast('Hero background reset to default.');
+    });
+
     /* ==================== REFRESH ALL ==================== */
     function refreshAll() {
         updateStats();
         renderProductTable();
         renderInquiries();
+        loadHeroBgSetting();
     }
 
     /* ==================== TOAST ==================== */
