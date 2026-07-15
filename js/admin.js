@@ -329,24 +329,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ==================== ORDERS ==================== */
     function getOrders() {
-        return JSON.parse(localStorage.getItem('voltago_orders') || '[]');
+        try {
+            return JSON.parse(localStorage.getItem('voltago_orders') || '[]');
+        } catch (e) {
+            return [];
+        }
     }
 
     function saveOrders(orders) {
         localStorage.setItem('voltago_orders', JSON.stringify(orders));
     }
 
+    function updateOrdersBadge() {
+        var orders = getOrders();
+        var badge = document.getElementById('ordersBadge');
+        if (badge) {
+            badge.textContent = orders.length;
+            badge.style.display = orders.length > 0 ? 'inline-flex' : 'none';
+        }
+    }
+
     function renderOrders() {
         var orders = getOrders();
         var list = document.getElementById('ordersList');
         var empty = document.getElementById('noOrders');
+        if (!list) return;
         list.innerHTML = '';
 
         if (orders.length === 0) {
-            empty.style.display = 'block';
+            if (empty) empty.style.display = 'block';
             return;
         }
-        empty.style.display = 'none';
+        if (empty) empty.style.display = 'none';
 
         orders.forEach(function (order, index) {
             var card = document.createElement('div');
@@ -490,6 +504,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ==================== REFRESH ALL ==================== */
     function refreshAll() {
         updateStats();
+        updateOrdersBadge();
         renderProductTable();
         renderOrders();
         renderInquiries();

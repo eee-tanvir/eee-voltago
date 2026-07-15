@@ -527,6 +527,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('orderProductId').value = product.id;
         document.getElementById('orderProductName').value = product.name;
         document.getElementById('orderProductPrice').value = product.price || '';
+        document.getElementById('orderQty').value = qty;
 
         /* Product info */
         var infoHTML = '<div style="display:flex;align-items:center;gap:12px;">';
@@ -582,7 +583,7 @@ document.addEventListener('DOMContentLoaded', function () {
             productId: document.getElementById('orderProductId').value,
             productName: document.getElementById('orderProductName').value,
             productPrice: document.getElementById('orderProductPrice').value,
-            quantity: parseInt(document.getElementById('modalQty').value) || 1,
+            quantity: parseInt(document.getElementById('orderQty').value) || 1,
             customerName: document.getElementById('orderName').value.trim(),
             phone: document.getElementById('orderPhone').value.trim(),
             email: document.getElementById('orderEmail').value.trim(),
