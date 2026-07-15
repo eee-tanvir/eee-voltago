@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Voltago Industries</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== ADMIN-SPECIFIC STYLES ==================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        /* Login Page */
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a1628 0%, #132244 50%, #1a3366 100%);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 48px 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo i {
+            font-size: 2.5rem;
+            color: #f59e0b;
+        }
+
+        .login-logo h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            color: #0a1628;
+            margin-top: 8px;
+        }
+
+        .login-logo p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .login-form label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #f59e0b;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        }
+
+        .login-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #f59e0b;
+            color: #0a1628;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .login-hint {
+            text-align: center;
+            margin-top: 20px;
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+
+        /* Admin Layout */
+        .admin-layout { display: none; }
+
+        .admin-header {
+            background: #0a1628;
+            color: white;
+            padding: 0 30px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .admin-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-header-left i {
+            font-size: 1.3rem;
+            color: #f59e0b;
+        }
+
+        .admin-header-left h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        .admin-header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-header-right a {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .admin-header-right a:hover { color: #f59e0b; }
+
+        .logout-btn {
+            padding: 8px 18px;
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b !important;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #f59e0b;
+            color: #0a1628 !important;
+        }
+
+        .admin-body {
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Dashboard Stats */
+        .dash-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dash-stat {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .dash-stat:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
+
+        .dash-stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .dash-stat-icon.blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .dash-stat-icon.green { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+        .dash-stat-icon.orange { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .dash-stat-icon.red { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+        .dash-stat-info h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem;
+            color: #0f172a;
+        }
+
+        .dash-stat-info p {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        /* Tabs */
+        .admin-tabs {
+            display: flex;
+            gap: 4px;
+            background: white;
+            border-radius: 12px;
+            padding: 6px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+
+        .admin-tab {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-tab:hover { color: #334155; background: #f8fafc; }
+
+        .admin-tab.active {
+            background: #0a1628;
+            color: #f59e0b;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Add Product Form */
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+        }
+
+        .form-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            color: #0f172a;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-card h3 i { color: #f59e0b; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-card .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-card label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #475569;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-card input,
+        .form-card select,
+        .form-card textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-card input:focus,
+        .form-card select:focus,
+        .form-card textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .form-card textarea { resize: vertical; min-height: 80px; }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-save {
+            padding: 12px 32px;
+            background: #f59e0b;
+            color: #0a1628;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            padding: 12px 24px;
+            background: #f1f5f9;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover { background: #e2e8f0; color: #334155; }
+
+        /* Product Table */
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .table-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            color: #0f172a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-card h3 i { color: #f59e0b; }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #f8fafc;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .table-product-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .table-product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .table-product-img i {
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+
+        .table-category {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .table-stock {
+            font-weight: 600;
+        }
+
+        .table-stock.in { color: #22c55e; }
+        .table-stock.low { color: #f59e0b; }
+        .table-stock.out { color: #ef4444; }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .table-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .table-btn.edit {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .table-btn.edit:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .table-btn.delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .table-btn.delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Inquiry Cards */
+        .inquiry-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-left: 4px solid #f59e0b;
+            transition: all 0.3s ease;
+        }
+
+        .inquiry-card:hover {
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+        }
+
+        .inquiry-card.read {
+            border-left-color: #22c55e;
+            opacity: 0.7;
+        }
+
+        .inquiry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .inquiry-header h4 {
+            font-size: 1rem;
+            color: #0f172a;
+        }
+
+        .inquiry-date {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .inquiry-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .inquiry-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .inquiry-meta span i {
+            color: #f59e0b;
+            font-size: 0.8rem;
+        }
+
+        .inquiry-message {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+            color: #475569;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .inquiry-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .inquiry-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .inquiry-empty i {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #0a1628;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast i { color: #22c55e; font-size: 1.1rem; }
+        .toast.error i { color: #ef4444; }
+
+        /* Responsive Admin */
+        @media (max-width: 768px) {
+            .admin-body { padding: 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .dash-stats { grid-template-columns: 1fr 1fr; }
+            .admin-header { padding: 0 16px; }
+            .login-card { padding: 32px 24px; }
+            .form-card { padding: 20px; }
+            .table-card { padding: 16px; }
+        }
+
+        @media (max-width: 480px) {
+            .dash-stats { grid-template-columns: 1fr; }
+            .admin-tabs { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOGIN PAGE ==================== -->
+    <div class="login-page" id="loginPage">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fas fa-bolt"></i>
+                <h1>Voltago Admin</h1>
+                <p>Sign in to manage your store</p>
+            </div>
+            <div class="login-error" id="loginError">
+                <i class="fas fa-exclamation-circle"></i> Invalid username or password.
+            </div>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+            <p class="login-hint">Demo: admin / admin123</p>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN DASHBOARD ==================== -->
+    <div class="admin-layout" id="adminLayout">
+        <header class="admin-header">
+            <div class="admin-header-left">
+                <i class="fas fa-bolt"></i>
+                <h2>Voltago Admin Panel</h2>
+            </div>
+            <div class="admin-header-right">
+                <a href="index.html"><i class="fas fa-external-link-alt"></i> View Site</a>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </header>
+
+        <div class="admin-body">
+            <!-- Dashboard Stats -->
+            <div class="dash-stats" id="dashStats">
+                <div class="dash-stat">
+                    <div class="dash-stat-icon blue"><i class="fas fa-box"></i></div>
+                    <div class="dash-stat-info">
+                        <h3 id="statProducts">0</h3>
+                        <p>Total Products</p>
+                    </div>
+                </div>
+                <div class="dash-stat">
+                    <div class="dash-stat-icon green"><i class="fas fa-inbox"></i></div>
+                    <div class="dash-stat-info">
+                        <h3 id="statInquiries">0</h3>
+                        <p>Total Inquiries</p>
+                    </div>
+                </div>
+                <div class="dash-stat">
+                    <div class="dash-stat-icon orange"><i class="fas fa-exclamation-circle"></i></div>
+                    <div class="dash-stat-info">
+                        <h3 id="statNewInquiries">0</h3>
+                        <p>New Inquiries</p>
+                    </div>
+                </div>
+                <div class="dash-stat">
+                    <div class="dash-stat-icon red"><i class="fas fa-box-open"></i></div>
+                    <div class="dash-stat-info">
+                        <h3 id="statLowStock">0</h3>
+                        <p>Low Stock Items</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="add-product">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </button>
+                <button class="admin-tab" data-tab="manage-products">
+                    <i class="fas fa-boxes-stacked"></i> Manage Products
+                </button>
+                <button class="admin-tab" data-tab="inquiries">
+                    <i class="fas fa-envelope"></i> Inquiries
+                </button>
+            </div>
+
+            <!-- Add / Edit Product Tab -->
+            <div class="tab-content active" id="tab-add-product">
+                <div class="form-card">
+                    <h3 id="formTitle"><i class="fas fa-plus-circle"></i> Add New Product</h3>
+                    <form id="productForm">
+                        <input type="hidden" id="editProductId" value="">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Product Name *</label>
+                                <input type="text" id="pName" required placeholder="e.g. MCCB 100A 3-Pole">
+                            </div>
+                            <div class="form-group">
+                                <label>Category *</label>
+                                <select id="pCategory" required>
+                                    <option value="">Select category</option>
+                                    <option value="Breakers">Breakers</option>
+                                    <option value="Push Buttons">Push Buttons</option>
+                                    <option value="Contactors">Contactors</option>
+                                    <option value="Relays">Relays</option>
+                                    <option value="Cables">Cables</option>
+                                    <option value="Panels">Panels</option>
+                                    <option value="Switches">Switches</option>
+                                    <option value="Transformers">Transformers</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Image URL</label>
+                                <input type="url" id="pImage" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="form-group">
+                                <label>Price (₹)</label>
+                                <input type="text" id="pPrice" placeholder="e.g. 4,500">
+                            </div>
+                            <div class="form-group">
+                                <label>Stock Quantity</label>
+                                <input type="number" id="pStock" min="0" placeholder="0">
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Description</label>
+                                <textarea id="pDescription" rows="3" placeholder="Brief product description and specs..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-save" id="saveBtn">
+                                <i class="fas fa-save"></i> Save Product
+                            </button>
+                            <button type="button" class="btn-cancel" id="cancelEdit" style="display:none;">
+                                Cancel Edit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Manage Products Tab -->
+            <div class="tab-content" id="tab-manage-products">
+                <div class="table-card">
+                    <h3><i class="fas fa-boxes-stacked"></i> All Products</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="inquiry-empty" id="noProducts" style="display:none;">
+                        <i class="fas fa-box-open"></i>
+                        <p>No products yet. Add your first product!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inquiries Tab -->
+            <div class="tab-content" id="tab-inquiries">
+                <div class="table-card">
+                    <h3><i class="fas fa-envelope"></i> Customer Inquiries</h3>
+                    <div id="inquiriesList"></div>
+                    <div class="inquiry-empty" id="noInquiries" style="display:none;">
+                        <i class="fas fa-envelope-open"></i>
+                        <p>No inquiries yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
