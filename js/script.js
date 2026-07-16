@@ -355,7 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 : '<span class="product-badge" style="background:var(--danger);color:white;">Out of Stock</span>';
 
             var priceHTML = product.price
-                ? '<div class="product-price"><span class="currency">₹</span>' + escapeHTML(product.price) + '</div>'
+                ? '<div class="product-price"><span class="currency">৳</span>' + escapeHTML(product.price) + '</div>'
                 : '';
 
             card.innerHTML =
@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('modalDesc').textContent = product.description;
 
         var priceEl = document.getElementById('modalPrice');
-        priceEl.textContent = product.price ? '\u20B9' + product.price : 'Price on request';
+        priceEl.textContent = product.price ? '\u09F3' + product.price : 'Price on request';
 
         var stockEl = document.getElementById('modalStock');
         if (product.stock > 0) {
@@ -544,10 +544,10 @@ document.addEventListener('DOMContentLoaded', function () {
         var priceNum = product.price ? parseFloat(product.price.replace(/,/g, '')) : 0;
         var total = priceNum * qty;
         var summaryHTML = '';
-        summaryHTML += '<div class="order-summary-row"><span>Unit Price</span><span>' + (priceNum > 0 ? '\u20B9' + product.price : 'On request') + '</span></div>';
+        summaryHTML += '<div class="order-summary-row"><span>Unit Price</span><span>' + (priceNum > 0 ? '\u09F3' + product.price : 'On request') + '</span></div>';
         summaryHTML += '<div class="order-summary-row"><span>Quantity</span><span>' + qty + '</span></div>';
         if (priceNum > 0) {
-            summaryHTML += '<div class="order-summary-row total"><span>Total</span><span>\u20B9' + total.toLocaleString('en-IN') + '</span></div>';
+            summaryHTML += '<div class="order-summary-row total"><span>Total</span><span>\u09F3' + total.toLocaleString('en-BD') + '</span></div>';
         }
         document.getElementById('orderSummary').innerHTML = summaryHTML;
 

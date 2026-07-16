@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<td><div class="table-product-img">' + imageHTML + '</div></td>' +
                 '<td><strong>' + escapeHTML(product.name) + '</strong></td>' +
                 '<td><span class="table-category">' + escapeHTML(product.category) + '</span></td>' +
-                '<td>' + (product.price ? '₹' + escapeHTML(product.price) : '-') + '</td>' +
+                '<td>' + (product.price ? '\u09F3' + escapeHTML(product.price) : '-') + '</td>' +
                 '<td><span class="table-stock ' + stockClass + '">' + product.stock + '</span></td>' +
                 '<td>' +
                     '<div class="table-actions">' +
@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
             card.className = 'inquiry-card' + (inq.status === 'read' ? ' read' : '');
 
             var date = new Date(inq.date);
-            var dateStr = date.toLocaleDateString('en-IN', {
+            var dateStr = date.toLocaleDateString('en-BD', {
                 day: 'numeric', month: 'short', year: 'numeric',
                 hour: '2-digit', minute: '2-digit'
             });
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function () {
             card.className = 'inquiry-card';
 
             var date = new Date(order.date);
-            var dateStr = date.toLocaleDateString('en-IN', {
+            var dateStr = date.toLocaleDateString('en-BD', {
                 day: 'numeric', month: 'short', year: 'numeric',
                 hour: '2-digit', minute: '2-digit'
             });
@@ -397,7 +397,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<span><i class="fas fa-phone"></i> ' + escapeHTML(order.phone) + '</span>' +
                     (order.email ? '<span><i class="fas fa-envelope"></i> ' + escapeHTML(order.email) + '</span>' : '') +
                     '<span><i class="fas fa-cubes"></i> Qty: ' + (order.quantity || 1) + '</span>' +
-                    (total > 0 ? '<span><i class="fas fa-indian-rupee-sign"></i> ' + total.toLocaleString('en-IN') + '</span>' : '') +
+                    (total > 0 ? '<span><i class="fas fa-bangladeshi-taka-sign"></i> ' + total.toLocaleString('en-BD') + '</span>' : '') +
                 '</div>' +
                 '<div class="inquiry-message"><strong>Address:</strong> ' + escapeHTML(order.address) + (order.note ? '<br><strong>Note:</strong> ' + escapeHTML(order.note) : '') + '</div>' +
                 '<div class="inquiry-actions">' +
